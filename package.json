@@ -1,0 +1,14 @@
+{
+  "name": "paper-reader-chat",
+  "version": "1.0.0",
+  "description": "Chat UI for the Helpful Paper Reader OpenAI Assistant",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "openai": "^4.47.1"
+  }
+}
