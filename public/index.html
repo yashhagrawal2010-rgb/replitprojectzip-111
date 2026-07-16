@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Helpful Paper Reader</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="window.katexReady = true"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -199,6 +203,20 @@
       threadId = data.threadId;
     }
 
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$",  right: "$",  display: true  },
+            { left: "\\[", right: "\\]", display: true  },
+            { left: "$",   right: "$",   display: false },
+            { left: "\\(", right: "\\)", display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
     function addBubble(role, text) {
       const empty = document.getElementById("empty");
       if (empty) empty.remove();
@@ -208,6 +226,9 @@
       div.className = `bubble ${role}`;
       div.textContent = text;
       chat.appendChild(div);
+
+      if (role === "assistant") renderMath(div);
+
       chat.scrollTop = chat.scrollHeight;
       return div;
     }
