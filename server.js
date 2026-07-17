@@ -112,6 +112,36 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// Generate a short chat title from the first messages
+app.post("/api/title", async (req, res) => {
+  const { userMessage, assistantReply } = req.body;
+  if (!userMessage) {
+    return res.status(400).json({ error: "userMessage is required" });
+  }
+  try {
+    const completion = await openai.chat.completions.create({
+      model: config.model,
+      max_tokens: 16,
+      messages: [
+        {
+          role: "system",
+          content:
+            "Generate a very short title (2-4 words, no quotes, no punctuation) for a chat that starts with the following exchange. Reply with the title only.",
+        },
+        {
+          role: "user",
+          content: `User: ${userMessage}\nAssistant: ${(assistantReply || "").slice(0, 500)}`,
+        },
+      ],
+    });
+    const title = (completion.choices[0]?.message?.content || "").trim().replace(/^["']|["']$/g, "");
+    res.json({ title: title || "New chat" });
+  } catch (err) {
+    console.error("Error in /api/title:", err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", async () => {
   console.log(`Paper Reader server running on port ${PORT}`);
