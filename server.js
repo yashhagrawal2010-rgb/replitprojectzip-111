@@ -7,6 +7,10 @@ const app = express();
 app.use(express.json());
 app.use(express.static("public"));
 
+app.get("/chat", (req, res) => {
+  res.sendFile("chat.html", { root: "public" });
+});
+
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // Resolved at startup
