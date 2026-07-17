@@ -1,12 +1,20 @@
-# Helpful Paper Reader
+# Conceptor AI
 
-A browser-based chat app that lets you ask questions about research papers stored in an OpenAI vector store. Powered by the OpenAI Assistants API.
+A browser-based chat app ("Conceptor AI") that lets you ask questions about research papers stored in an OpenAI vector store. Powered by the OpenAI Assistants API.
 
 ## Stack
 
 - **Backend:** Node.js + Express (`server.js`)
-- **Frontend:** Vanilla HTML/CSS/JS (`public/index.html`)
-- **AI:** OpenAI Assistants API (file_search tool + vector store)
+- **Frontend:** Vanilla HTML/CSS/JS in `public/` — `index.html` (landing page), `chat.html` (chat app), `signup.html`, `login.html`
+- **AI:** OpenAI Assistants API (file_search tool + vector store); KaTeX for math rendering
+- **Database:** Replit PostgreSQL (`users` table + session store)
+- **Auth:** Email/password accounts (bcryptjs) with express-session + connect-pg-simple; routes `/api/signup`, `/api/login`, `/api/logout`, `/api/me`. No email verification.
+
+## Features
+
+- Multi-chat sidebar (localStorage persistence), AI auto-naming of chats, pin/rename/delete
+- Difficulty selector (Simple/Intermediate/Advanced/Expert) — sent as `level` to `/api/chat`, mapped to `additional_instructions` on the assistant run; shown as a badge in the header
+- Points/levels gamification, dark mode, LaTeX rendering
 
 ## Configuration
 

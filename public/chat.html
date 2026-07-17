@@ -353,7 +353,33 @@
     /* ===== Input ===== */
     #form-area {
       flex-shrink: 0; border-top: 1px solid var(--border); background: var(--surface);
-      padding: 1rem 1.5rem; display: flex; gap: 0.75rem; align-items: flex-end;
+      padding: 0.75rem 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .input-row { display: flex; gap: 0.75rem; align-items: flex-end; }
+
+    /* ===== Difficulty selector ===== */
+    .level-row {
+      display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .level-row .level-label {
+      font-size: 0.75rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .level-pill {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--muted);
+      border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .level-pill:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
+    .level-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; color: #fff;
+      box-shadow: 0 3px 10px rgba(108,140,255,0.35);
+    }
+    .level-badge {
+      font-size: 0.68rem; font-weight: 700; color: #fff; white-space: nowrap;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 999px; padding: 0.15rem 0.6rem;
     }
     #input {
       flex: 1; border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
@@ -420,6 +446,8 @@
 
       <span class="subtitle-right">Ask about anything</span>
 
+      <span class="level-badge" id="level-badge" title="Current difficulty level">📘 Intermediate</span>
+
       <div class="points-wrap" title="You earn 10 points per question">
         <span class="star">⭐</span>
         <span class="points-label" id="points-label">0 pts</span>
@@ -438,6 +466,16 @@
           <div class="menu-item" id="reset-points-row">
             <span>🔄 Reset points</span>
           </div>
+          <div class="menu-title" id="account-title" style="display:none">Account</div>
+          <div class="menu-item" id="account-row" style="display:none; cursor: default;">
+            <span id="account-name"></span>
+          </div>
+          <div class="menu-item" id="logout-row" style="display:none">
+            <span>🚪 Log out</span>
+          </div>
+          <div class="menu-item" id="login-row" style="display:none">
+            <span>👤 Log in / Sign up</span>
+          </div>
         </div>
       </div>
     </header>
@@ -445,8 +483,17 @@
     <div id="chat"></div>
 
     <div id="form-area">
-      <textarea id="input" rows="1" placeholder="Ask about anything…" autofocus></textarea>
-      <button id="send">Send</button>
+      <div class="level-row" id="level-row">
+        <span class="level-label">Explain at:</span>
+        <button class="level-pill" data-level="simple">🌱 Simple</button>
+        <button class="level-pill" data-level="intermediate">📘 Intermediate</button>
+        <button class="level-pill" data-level="advanced">🎓 Advanced</button>
+        <button class="level-pill" data-level="expert">🧠 Expert</button>
+      </div>
+      <div class="input-row">
+        <textarea id="input" rows="1" placeholder="Ask about anything…" autofocus></textarea>
+        <button id="send">Send</button>
+      </div>
     </div>
   </div>
 
@@ -511,6 +558,53 @@
     });
 
     renderPoints();
+
+    /* ===== Account ===== */
+    (async () => {
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
+        document.getElementById("account-title").style.display = "";
+        if (data.user) {
+          document.getElementById("account-row").style.display = "";
+          document.getElementById("account-name").textContent = `👤 ${data.user.firstName} ${data.user.lastName}`;
+          document.getElementById("logout-row").style.display = "";
+        } else {
+          document.getElementById("login-row").style.display = "";
+        }
+      } catch {}
+    })();
+    document.getElementById("logout-row").addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" });
+      location.reload();
+    });
+    document.getElementById("login-row").addEventListener("click", () => location.href = "/login");
+
+    /* ===== Difficulty level ===== */
+    const LEVELS = {
+      simple:       { label: "🌱 Simple" },
+      intermediate: { label: "📘 Intermediate" },
+      advanced:     { label: "🎓 Advanced" },
+      expert:       { label: "🧠 Expert" },
+    };
+    let level = localStorage.getItem("level");
+    if (!LEVELS[level]) level = "intermediate";
+
+    function renderLevel() {
+      document.querySelectorAll(".level-pill").forEach((p) =>
+        p.classList.toggle("active", p.dataset.level === level)
+      );
+      document.getElementById("level-badge").textContent = LEVELS[level].label;
+    }
+
+    document.querySelectorAll(".level-pill").forEach((p) =>
+      p.addEventListener("click", () => {
+        level = p.dataset.level;
+        localStorage.setItem("level", level);
+        renderLevel();
+      })
+    );
+    renderLevel();
 
     /* ===== Math ===== */
     function renderMath(el) {
@@ -778,7 +872,7 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ threadId: chat.threadId, message: text }),
+          body: JSON.stringify({ threadId: chat.threadId, message: text, level }),
         });
 
         const data = await res.json();

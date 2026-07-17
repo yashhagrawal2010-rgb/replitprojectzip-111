@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — Conceptor AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0e1a; --text: #eef1fb; --muted: #8b93b8;
+      --accent: #6c8cff; --accent-2: #a06cff;
+      --surface: rgba(255,255,255,0.045); --border: rgba(255,255,255,0.12);
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100dvh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+    .glow {
+      position: fixed; border-radius: 50%; filter: blur(120px);
+      opacity: 0.35; pointer-events: none; z-index: 0;
+    }
+    .glow-1 { width: 560px; height: 560px; background: #3b5bdb; top: -180px; left: -120px; }
+    .glow-2 { width: 480px; height: 480px; background: #7048e8; bottom: -160px; right: -100px; }
+
+    .card {
+      position: relative; z-index: 1; width: 100%; max-width: 420px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2.25rem 2rem; backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.6rem; justify-content: center;
+      font-weight: 700; font-size: 1.1rem; margin-bottom: 1.5rem;
+      text-decoration: none; color: var(--text);
+    }
+    h1 { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 0.4rem; }
+    .sub { text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 1.75rem; }
+
+    form { display: flex; flex-direction: column; gap: 0.9rem; }
+    label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input {
+      background: rgba(0,0,0,0.25); border: 1.5px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 0.65rem 0.9rem; font-size: 0.92rem;
+      font-family: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%; color-scheme: dark;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,140,255,0.2); }
+
+    .submit {
+      margin-top: 0.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+      border: none; border-radius: 12px; padding: 0.8rem; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 18px rgba(108,140,255,0.35);
+    }
+    .submit:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(108,140,255,0.5); }
+    .submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .error {
+      display: none; background: rgba(224,85,85,0.12); border: 1px solid rgba(224,85,85,0.4);
+      color: #ff9d9d; border-radius: 10px; padding: 0.6rem 0.9rem; font-size: 0.83rem;
+    }
+    .alt { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 1.25rem; }
+    .alt a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .back { position: fixed; top: 1.25rem; left: 1.5rem; z-index: 2; color: var(--muted); text-decoration: none; font-size: 0.88rem; }
+    .back:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <a class="back" href="/">← Back to home</a>
+
+  <div class="card">
+    <a class="brand" href="/">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
+          <stop offset="0%" stop-color="#6c8cff"/><stop offset="100%" stop-color="#a06cff"/>
+        </linearGradient></defs>
+        <path d="M31 12.5A13 13 0 1 0 31 27.5" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="31" cy="12.5" r="3.5" fill="#6c8cff"/><circle cx="31" cy="27.5" r="3.5" fill="#a06cff"/>
+        <circle cx="20" cy="20" r="2.5" fill="#eef1fb"/>
+      </svg>
+      Conceptor AI
+    </a>
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to keep exploring.</p>
+
+    <form id="form">
+      <div class="error" id="error"></div>
+      <label>Email
+        <input type="email" id="email" autocomplete="email" required />
+      </label>
+      <label>Password
+        <input type="password" id="password" autocomplete="current-password" required />
+      </label>
+      <button class="submit" id="submit" type="submit">Log in →</button>
+    </form>
+
+    <p class="alt">New here? <a href="/signup">Create an account</a></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const errEl = document.getElementById("error");
+    const btn = document.getElementById("submit");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Logging in…";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Something went wrong.");
+        location.href = "/chat";
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Log in →";
+      }
+    });
+  </script>
+</body>
+</html>
