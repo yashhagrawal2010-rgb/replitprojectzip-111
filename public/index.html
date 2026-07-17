@@ -251,8 +251,8 @@
     <div class="hero-badge">AI-powered paper companion</div>
     <h1>Conceptor AI</h1>
     <p class="motto">Turn dense research papers into clear answers. Ask anything — get precise, cited explanations in seconds.</p>
-    <a class="btn btn-solid cta" href="/chat">Try it out →</a>
-    <div class="cta-hint">No setup required — start asking questions right away</div>
+    <a class="btn btn-solid cta" id="cta-btn" href="/chat">Try it out →</a>
+    <div class="cta-hint" id="cta-hint">No setup required — start asking questions right away</div>
   </main>
 
   <section class="features">
@@ -286,6 +286,8 @@
         document.getElementById("avatar").textContent = (data.user.firstName || "?")[0].toUpperCase();
         document.getElementById("pm-name").textContent = `${data.user.firstName} ${data.user.lastName}`;
         document.getElementById("pm-email").textContent = data.user.email;
+        document.getElementById("cta-btn").textContent = "Go to chats →";
+        document.getElementById("cta-hint").textContent = `Welcome back, ${data.user.firstName} — pick up where you left off`;
       } catch {}
     })();
 
